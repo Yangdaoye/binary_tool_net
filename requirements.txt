@@ -1,0 +1,15 @@
+flask
+numpy
+scipy
+matplotlib
+astropy
+requests
+emcee
+astroquery
+corner
+specutils
+
+# 可能需要的额外包，根据具体实现需求添加
+# pyvo - 用于访问虚拟天文台服务
+# scikit-learn - 机器学习相关功能
+# tensorflow/pytorch - AI大模型接入

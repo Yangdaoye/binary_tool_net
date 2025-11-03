@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>光变曲线分析 - Binary Star Analysis Toolkit</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="container mt-5">
+        <h1 class="mb-4">光变曲线分析</h1>
+        
+        <div class="row">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">上传光变曲线数据</h5>
+                        <form id="lightcurveForm">
+                            <div class="mb-3">
+                                <label for="dataFile" class="form-label">选择数据文件</label>
+                                <input type="file" class="form-control" id="dataFile" accept=".txt,.csv">
+                                <div class="form-text">支持TXT或CSV格式的数据文件</div>
+                            </div>
+                            <div class="mb-3">
+                                <label for="timeColumn" class="form-label">时间列</label>
+                                <input type="number" class="form-control" id="timeColumn" value="1">
+                            </div>
+                            <div class="mb-3">
+                                <label for="magnitudeColumn" class="form-label">星等列</label>
+                                <input type="number" class="form-control" id="magnitudeColumn" value="2">
+                            </div>
+                            <button type="submit" class="btn btn-primary">分析光变曲线</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">分析结果</h5>
+                        <div id="resultContent">
+                            <p class="text-muted">请上传光变曲线数据进行分析。</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">光变曲线图</h5>
+                        <canvas id="lightcurveChart" height="100"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 图表实例
+        let chart = null;
+        
+        // 处理表单提交
+        document.getElementById('lightcurveForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const fileInput = document.getElementById('dataFile');
+            const timeCol = parseInt(document.getElementById('timeColumn').value);
+            const magCol = parseInt(document.getElementById('magnitudeColumn').value);
+            
+            if (!fileInput.files.length) {
+                alert('请选择数据文件');
+                return;
+            }
+            
+            const file = fileInput.files[0];
+            const reader = new FileReader();
+            
+            reader.onload = function(e) {
+                const content = e.target.result;
+                processData(content, timeCol, magCol);
+            };
+            
+            reader.readAsText(file);
+        });
+        
+        // 处理数据
+        function processData(content, timeCol, magCol) {
+            const lines = content.split('\n');
+            const times = [];
+            const magnitudes = [];
+            
+            for (let line of lines) {
+                line = line.trim();
+                if (!line || line.startsWith('#')) continue;
+                
+                const parts = line.split(/\s+/);
+                if (parts.length >= Math.max(timeCol, magCol)) {
+                    const time = parseFloat(parts[timeCol - 1]);
+                    const magnitude = parseFloat(parts[magCol - 1]);
+                    
+                    if (!isNaN(time) && !isNaN(magnitude)) {
+                        times.push(time);
+                        magnitudes.push(magnitude);
+                    }
+                }
+            }
+            
+            // 发送到后端进行分析
+            analyzeLightCurve(times, magnitudes);
+        }
+        
+        // 分析光变曲线
+        function analyzeLightCurve(times, magnitudes) {
+            fetch('/api/lightcurve', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    times: times,
+                    magnitudes: magnitudes
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                displayResults(data);
+                updateChart(times, magnitudes);
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                document.getElementById('resultContent').innerHTML = '<p class="text-danger">分析过程中出现错误，请检查数据格式。</p>';
+            });
+        }
+        
+        // 显示结果
+        function displayResults(data) {
+            const resultDiv = document.getElementById('resultContent');
+            
+            if (data.status === 'success') {
+                resultDiv.innerHTML = `
+                    <p><strong>分析完成</strong></p>
+                    <p>数据点数量: ${data.data_point_count}</p>
+                    <p>时间跨度: ${data.time_span.toFixed(2)} 天</p>
+                    <p>平均星等: ${data.mean_magnitude.toFixed(3)}</p>
+                    <p>星等标准差: ${data.magnitude_std.toFixed(3)}</p>
+                    <div id="frequencyResults">
+                        <h6>频率分析结果:</h6>
+                        <p>主频率: ${data.frequency_analysis.dominant_frequency.toFixed(6)} cycles/day</p>
+                        <p>最大功率: ${data.frequency_analysis.max_power.toFixed(6)}</p>
+                    </div>
+                `;
+            } else {
+                resultDiv.innerHTML = `<p class="text-danger">${data.message}</p>`;
+            }
+        }
+        
+        // 更新图表
+        function updateChart(times, magnitudes) {
+            const ctx = document.getElementById('lightcurveChart').getContext('2d');
+            
+            if (chart) {
+                chart.destroy();
+            }
+            
+            chart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: times,
+                    datasets: [{
+                        label: '光变曲线',
+                        data: magnitudes,
+                        borderColor: 'rgb(75, 192, 192)',
+                        backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                        borderWidth: 1,
+                        pointRadius: 2,
+                        fill: false
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        x: {
+                            title: {
+                                display: true,
+                                text: '时间'
+                            }
+                        },
+                        y: {
+                            title: {
+                                display: true,
+                                text: '星等'
+                            },
+                            reverse: true  // 星等越小越亮
+                        }
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>光谱模板生成</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="container mt-5">
+        <h1 class="mb-4">光谱模板生成工具</h1>
+        
+        <!-- 单星光谱模板表单 -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5>单星光谱模板</h5>
+            </div>
+            <div class="card-body">
+                <form id="singleTemplateForm">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="teff" class="form-label">有效温度 (K)</label>
+                                <input type="number" class="form-control" id="teff" value="5777">
+                            </div>
+                            <div class="mb-3">
+                                <label for="logg" class="form-label">表面重力 (log g)</label>
+                                <input type="number" class="form-control" id="logg" step="0.01" value="4.44">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="feh" class="form-label">金属丰度 ([Fe/H])</label>
+                                <input type="number" class="form-control" id="feh" step="0.01" value="0.0">
+                            </div>
+                            <div class="mb-3">
+                                <label for="vsini" class="form-label">自转速度 (km/s)</label>
+                                <input type="number" class="form-control" id="vsini" step="0.1" value="2.0">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="resolution" class="form-label">光谱分辨率</label>
+                        <input type="number" class="form-control" id="resolution" value="2000">
+                    </div>
+                    <button type="submit" class="btn btn-primary">生成单星光谱模板</button>
+                </form>
+            </div>
+        </div>
+        
+        <!-- 双星光谱模板表单 -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5>双星光谱模板</h5>
+            </div>
+            <div class="card-body">
+                <form id="binaryTemplateForm">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>主星参数</h6>
+                            <div class="mb-3">
+                                <label for="teff_primary" class="form-label">有效温度 (K)</label>
+                                <input type="number" class="form-control" id="teff_primary" value="6000">
+                            </div>
+                            <div class="mb-3">
+                                <label for="logg_primary" class="form-label">表面重力 (log g)</label>
+                                <input type="number" class="form-control" id="logg_primary" step="0.01" value="4.0">
+                            </div>
+                            <div class="mb-3">
+                                <label for="feh_primary" class="form-label">金属丰度 ([Fe/H])</label>
+                                <input type="number" class="form-control" id="feh_primary" step="0.01" value="0.0">
+                            </div>
+                            <div class="mb-3">
+                                <label for="vsini_primary" class="form-label">自转速度 (km/s)</label>
+                                <input type="number" class="form-control" id="vsini_primary" step="0.1" value="10.0">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>次星参数</h6>
+                            <div class="mb-3">
+                                <label for="teff_secondary" class="form-label">有效温度 (K)</label>
+                                <input type="number" class="form-control" id="teff_secondary" value="5000">
+                            </div>
+                            <div class="mb-3">
+                                <label for="logg_secondary" class="form-label">表面重力 (log g)</label>
+                                <input type="number" class="form-control" id="logg_secondary" step="0.01" value="4.5">
+                            </div>
+                            <div class="mb-3">
+                                <label for="feh_secondary" class="form-label">金属丰度 ([Fe/H])</label>
+                                <input type="number" class="form-control" id="feh_secondary" step="0.01" value="0.0">
+                            </div>
+                            <div class="mb-3">
+                                <label for="vsini_secondary" class="form-label">自转速度 (km/s)</label>
+                                <input type="number" class="form-control" id="vsini_secondary" step="0.1" value="5.0">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="eta" class="form-label">流量比 (η)</label>
+                        <input type="number" class="form-control" id="eta" step="0.01" value="0.5">
+                    </div>
+                    <div class="mb-3">
+                        <label for="binary_resolution" class="form-label">光谱分辨率</label>
+                        <input type="number" class="form-control" id="binary_resolution" value="2000">
+                    </div>
+                    <button type="submit" class="btn btn-success">生成双星光谱模板</button>
+                </form>
+            </div>
+        </div>
+        
+        <!-- 结果显示区域 -->
+        <div class="card">
+            <div class="card-header">
+                <h5>生成结果</h5>
+            </div>
+            <div class="card-body">
+                <div id="resultMessage"></div>
+                <canvas id="spectrumChart" width="400" height="200"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 初始化图表
+        const ctx = document.getElementById('spectrumChart').getContext('2d');
+        const spectrumChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: [],
+                datasets: [{
+                    label: '光谱通量',
+                    data: [],
+                    borderColor: 'rgb(75, 192, 192)',
+                    tension: 0.1
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    x: {
+                        title: {
+                            display: true,
+                            text: '波长 (Å)'
+                        }
+                    },
+                    y: {
+                        title: {
+                            display: true,
+                            text: '归一化通量'
+                        }
+                    }
+                }
+            }
+        });
+
+        // 处理单星光谱模板生成
+        document.getElementById('singleTemplateForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const templateData = {
+                template_params: {
+                    teff: parseFloat(document.getElementById('teff').value),
+                    logg: parseFloat(document.getElementById('logg').value),
+                    feh: parseFloat(document.getElementById('feh').value),
+                    vsini: parseFloat(document.getElementById('vsini').value)
+                },
+                resolution: parseInt(document.getElementById('resolution').value),
+                binary: false
+            };
+            
+            generateTemplate(templateData);
+        });
+
+        // 处理双星光谱模板生成
+        document.getElementById('binaryTemplateForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const templateData = {
+                primary_params: {
+                    teff: parseFloat(document.getElementById('teff_primary').value),
+                    logg: parseFloat(document.getElementById('logg_primary').value),
+                    feh: parseFloat(document.getElementById('feh_primary').value),
+                    vsini: parseFloat(document.getElementById('vsini_primary').value)
+                },
+                secondary_params: {
+                    teff: parseFloat(document.getElementById('teff_secondary').value),
+                    logg: parseFloat(document.getElementById('logg_secondary').value),
+                    feh: parseFloat(document.getElementById('feh_secondary').value),
+                    vsini: parseFloat(document.getElementById('vsini_secondary').value)
+                },
+                eta: parseFloat(document.getElementById('eta').value),
+                resolution: parseInt(document.getElementById('binary_resolution').value),
+                binary: true
+            };
+            
+            generateTemplate(templateData);
+        });
+
+        // 生成模板的通用函数
+        function generateTemplate(templateData) {
+            fetch('/api/template', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(templateData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                const resultMessage = document.getElementById('resultMessage');
+                if (data.status === 'success') {
+                    resultMessage.innerHTML = `<div class="alert alert-success">${data.message}</div>`;
+                    
+                    // 更新图表
+                    const wavelength = data.data.wavelength_b.concat(data.data.wavelength_r);
+                    const flux = data.data.flux_b.concat(data.data.flux_r);
+                    
+                    spectrumChart.data.labels = wavelength;
+                    spectrumChart.data.datasets[0].data = flux;
+                    spectrumChart.update();
+                } else {
+                    resultMessage.innerHTML = `<div class="alert alert-danger">${data.message}</div>`;
+                }
+            })
+            .catch(error => {
+                document.getElementById('resultMessage').innerHTML = 
+                    `<div class="alert alert-danger">发生错误: ${error.message}</div>`;
+            });
+        }
+    </script>
+</body>
+</html>

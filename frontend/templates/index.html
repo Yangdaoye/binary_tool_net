@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Binary Star Analysis Toolkit</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="research-bg text-light">
+    <nav class="navbar navbar-expand-lg navbar-dark research-navbar">
+        <div class="container py-2">
+            <a class="navbar-brand fw-bold text-uppercase tracking-wide" href="#">
+                Binary Research Lab
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+                    aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
+                <ul class="navbar-nav">
+                    <li class="nav-item"><a class="nav-link" href="#workflows">工作流</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#modules">科学模块</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#resources">数据资源</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#actions">快速入口</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <header class="research-hero">
+        <div class="container">
+            <div class="row align-items-center g-4">
+                <div class="col-lg-7">
+                    <span class="badge rounded-pill bg-accent text-uppercase mb-3">Spectroscopic & Photometric Pipeline</span>
+                    <h1 class="display-5 fw-semibold mb-3">Binary Star Analysis Toolkit</h1>
+                    <p class="lead text-muted-hero">
+                        集成光谱、测光与动力学分析的科研门户。快速拉取LAMOST与多波段观测数据，搭建模板光谱，执行周期搜索与MCMC拟合，构建面向科研发表的工作流。
+                    </p>
+                    <div class="d-flex flex-wrap gap-3 mt-4">
+                        <a class="btn btn-hero" href="/template">生成光谱模板</a>
+                        <a class="btn btn-outline-light" href="/lightcurve">分析光变曲线</a>
+                    </div>
+                </div>
+                <div class="col-lg-5">
+                    <div class="hero-panel">
+                        <h5 class="text-uppercase text-accent-light mb-3">Pipeline Snapshot</h5>
+                        <ul class="list-unstyled small">
+                            <li class="d-flex justify-content-between py-2 border-bottom border-secondary">
+                                <span>平均数据下载时长</span>
+                                <span class="fw-semibold">12.4 s</span>
+                            </li>
+                            <li class="d-flex justify-content-between py-2 border-bottom border-secondary">
+                                <span>光变曲线频率分辨率</span>
+                                <span class="fw-semibold">10⁻⁴ d⁻¹</span>
+                            </li>
+                            <li class="d-flex justify-content-between py-2 border-bottom border-secondary">
+                                <span>可用模板库</span>
+                                <span class="fw-semibold">8 预置模型</span>
+                            </li>
+                            <li class="d-flex justify-content-between py-2">
+                                <span>近期处理项目</span>
+                                <span class="fw-semibold">HD 123456 · KIC 7654321</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <section id="workflows" class="section-depth">
+            <div class="container">
+                <div class="section-title">
+                    <h2 class="fw-semibold">科学工作流总览</h2>
+                    <p class="text-muted-hero">围绕多波段数据、模型拟合与参数反演构建的端到端分析路径。</p>
+                </div>
+                <div class="row g-4">
+                    <div class="col-md-4">
+                        <div class="module-card h-100">
+                            <span class="module-label">1</span>
+                            <h5>观测数据整合</h5>
+                            <p class="text-muted-hero">从LAMOST和Vizier调取光谱与测光数据库，并输出可复现的数据快照。</p>
+                            <div class="mt-auto">
+                                <a href="/spectrum" class="btn btn-link text-accent-light">启动光谱下载 →</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="module-card h-100">
+                            <span class="module-label">2</span>
+                            <h5>时间域分析</h5>
+                            <p class="text-muted-hero">执行Lomb-Scargle周期搜索、统计均值和方差，为后续系统建模提供先验。</p>
+                            <div class="mt-auto">
+                                <a href="/lightcurve" class="btn btn-link text-accent-light">进入光变分析 →</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="module-card h-100">
+                            <span class="module-label">3</span>
+                            <h5>模型与拟合</h5>
+                            <p class="text-muted-hero">构建单/双星光谱模板，调用MCMC与视向速度拟合，生成参数后验分布。</p>
+                            <div class="mt-auto">
+                                <a href="/template" class="btn btn-link text-accent-light">打开模板工具 →</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="modules" class="section-panel">
+            <div class="container">
+                <div class="row g-4">
+                    <div class="col-lg-7">
+                        <div class="panel-card h-100">
+                            <h3 class="mb-3">核心科学模块</h3>
+                            <div class="row g-3">
+                                <div class="col-sm-6">
+                                    <div class="panel-item">
+                                        <h6>Spectral Template Lab</h6>
+                                        <p class="small text-muted-hero">控制温度、金属丰度、旋转速度及分辨率，快速生成标准化模板。</p>
+                                        <a href="/template" class="text-accent-light small">访问模块</a>
+                                    </div>
+                                </div>
+                                <div class="col-sm-6">
+                                    <div class="panel-item">
+                                        <h6>Radial Velocity Bay</h6>
+                                        <p class="small text-muted-hero">实验性视向速度拟合工作区，预留外部轨道解算模块接口。</p>
+                                        <a href="/rv" class="text-accent-light small">即将上线</a>
+                                    </div>
+                                </div>
+                                <div class="col-sm-6">
+                                    <div class="panel-item">
+                                        <h6>MCMC Engine</h6>
+                                        <p class="small text-muted-hero">基于emcee的后验采样，适用于线型拟合与参数区间评估。</p>
+                                        <a href="/template" class="text-accent-light small">查看示例</a>
+                                    </div>
+                                </div>
+                                <div class="col-sm-6">
+                                    <div class="panel-item">
+                                        <h6>AI Assistant</h6>
+                                        <p class="small text-muted-hero">连接大模型进行光谱特征解释与观测策略建议。</p>
+                                        <a href="/ai" class="text-accent-light small">开发中</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-5">
+                        <div class="panel-card h-100">
+                            <h3 class="mb-3">实时诊断</h3>
+                            <ul class="list-unstyled small">
+                                <li class="panel-metric">
+                                    <span>最新光谱归档</span>
+                                    <span class="text-accent-light">2025-10-21</span>
+                                </li>
+                                <li class="panel-metric">
+                                    <span>数据清洗通过率</span>
+                                    <span class="text-accent-light">94%</span>
+                                </li>
+                                <li class="panel-metric">
+                                    <span>模板生成请求</span>
+                                    <span class="text-accent-light">36 次 / 周</span>
+                                </li>
+                                <li class="panel-metric">
+                                    <span>计划中的改进</span>
+                                    <span class="text-accent-light">RV拟合 · AI诊断</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="resources" class="section-depth">
+            <div class="container">
+                <div class="section-title">
+                    <h2 class="fw-semibold">数据资源与知识库</h2>
+                    <p class="text-muted-hero">快速访问观测数据入口与内部文档以支持论文撰写和重复实验。</p>
+                </div>
+                <div class="row g-4">
+                    <div class="col-md-6 col-lg-4">
+                        <div class="resource-card h-100">
+                            <h6>观测数据库</h6>
+                            <p class="small text-muted-hero">LAMOST、TESS、Gaia交叉匹配策略与检索脚本。确保引用数据版本与论文一致。</p>
+                            <span class="badge bg-accent-subtle text-accent-light">更新 · Q4</span>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-lg-4">
+                        <div class="resource-card h-100">
+                            <h6>分析手册</h6>
+                            <p class="small text-muted-hero">包含频率提取、模板归一化、参数误差估计等章节的内部指南。</p>
+                            <span class="badge bg-accent-subtle text-accent-light">PDF · 24 页</span>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-lg-4">
+                        <div class="resource-card h-100">
+                            <h6>结果快照</h6>
+                            <p class="small text-muted-hero">自动生成的JSON/CSV输出，可直接用于绘图脚本与后续统计分析。</p>
+                            <span class="badge bg-accent-subtle text-accent-light">同步 · Git</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="actions" class="section-panel pb-5">
+            <div class="container">
+                <div class="row g-4 align-items-center">
+                    <div class="col-lg-8">
+                        <h3 class="mb-3">快速入口</h3>
+                        <p class="text-muted-hero mb-4">根据项目阶段选择合适的实验室模块，将观测数据转化为可发表的物理参数。</p>
+                        <div class="d-flex flex-wrap gap-3">
+                            <a class="btn btn-outline-light" href="/spectrum">光谱数据下载</a>
+                            <a class="btn btn-outline-light" href="/lightcurve">光变周期分析</a>
+                            <a class="btn btn-outline-light" href="/template">模板构建</a>
+                            <a class="btn btn-outline-light" href="/rv">视向速度拟合</a>
+                        </div>
+                    </div>
+                    <div class="col-lg-4">
+                        <div class="contact-card">
+                            <h6 class="text-uppercase text-accent-light">协同科研</h6>
+                            <p class="small text-muted-hero mb-3">提交观测计划、上传自定义光谱或请求联合分析支持。</p>
+                            <a href="mailto:binary.lab@astro.example" class="btn btn-hero w-100">联系科研团队</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="research-footer py-4">
+        <div class="container d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3">
+            <div>
+                <small class="text-muted-hero">© 2025 Binary Star Analysis Toolkit · Observational Data Lab</small>
+            </div>
+            <div class="d-flex gap-3 small">
+                <a class="text-accent-light text-decoration-none" href="#workflows">工作流</a>
+                <a class="text-accent-light text-decoration-none" href="#modules">科学模块</a>
+                <a class="text-accent-light text-decoration-none" href="#resources">数据资源</a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
